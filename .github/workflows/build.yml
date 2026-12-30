@@ -33,6 +33,11 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install pyinstaller==6.22.3 -r requirements.txt
       - run: python -m PyInstaller --noconfirm storage-benchmark-pro.spec
+      - name: Dateien wie nach einem Download aus dem Internet markieren
+        shell: pwsh
+        run: |
+          Get-ChildItem "dist/Storage Benchmark Pro" -Recurse -File | ForEach-Object { Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" }
+          Get-Content "dist/Storage Benchmark Pro/_internal/LICENSE" -Stream Zone.Identifier
       - name: Fertige App starten und einen Echtheitstest machen
         run: python tests/check_app.py "dist/Storage Benchmark Pro/Storage Benchmark Pro.exe"
       - name: ZIP packen
