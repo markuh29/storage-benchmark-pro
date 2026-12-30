@@ -37,7 +37,7 @@ Danach startet sie normal. Fragt macOS nach dem Zugriff auf das Laufwerk, erlaub
 
 Für Windows 10 und 11 mit 64 Bit.
 
-1. ZIP mit Rechtsklick und **Alle extrahieren** entpacken. Der Ordner `_internal` muss neben der App bleiben.
+1. ZIP mit Rechtsklick und **Alle extrahieren** entpacken. Lass alle Dateien im Ordner zusammen, die App braucht sie.
 2. **Storage Benchmark Pro.exe** öffnen. Windows warnt beim ersten Mal, weil die App nicht signiert ist. Wähle **Weitere Informationen → Trotzdem ausführen**.
 
 Das Fenster braucht Microsoft WebView2. Unter Windows 11 ist es dabei, auf Windows 10 meistens auch. Fehlt es, öffnet sich die Bedienung im Browser.
