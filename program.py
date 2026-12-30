@@ -521,6 +521,7 @@ INDEX_HTML = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Storage Benchmark Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='100 100 824 824'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Cpath d='M312 196H610a40 40 0 0 1 28.300 11.700L740.300 309.700A40 40 0 0 1 752 338V788a40 40 0 0 1-40 40H312a40 40 0 0 1-40-40V236a40 40 0 0 1 40-40Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect x='100' y='100' width='824' height='824' rx='186' fill='%23303236'/%3E%3Crect x='104' y='104' width='816' height='816' rx='182' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='8'/%3E%3Cg transform='translate(512 512) scale(1.15) translate(-512 -512)'%3E%3Cpath d='M312 196H610a40 40 0 0 1 28.300 11.700L740.300 309.700A40 40 0 0 1 752 338V788a40 40 0 0 1-40 40H312a40 40 0 0 1-40-40V236a40 40 0 0 1 40-40Z' fill='%23fff'/%3E%3Cg clip-path='url(%23c)' fill='%231f2124'%3E%3Cpath d='M340 186h76l-76 136h-76Z'/%3E%3Cpath d='M492 186h76l-76 136h-76Z'/%3E%3Cpath d='M644 186h76l-76 136h-76Z'/%3E%3Cpath d='M796 186h76l-76 136h-76Z'/%3E%3Crect x='272' y='320' width='480' height='24'/%3E%3C/g%3E%3Cpath d='M357.9 720.1A164 164 0 1 1 666.1 720.1' fill='none' stroke='%23d4d6da' stroke-width='68' stroke-linecap='round'/%3E%3Cpath d='M357.9 720.1A164 164 0 0 1 613.0 534.8' fill='none' stroke='%23e5322d' stroke-width='68' stroke-linecap='round'/%3E%3Cpath d='M512 664L582.2 574.2' stroke='%231f2124' stroke-width='42' stroke-linecap='round'/%3E%3Ccircle cx='512' cy='664' r='46' fill='%231f2124'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root { color-scheme: light dark; --bg:#f4f4f2; --surface:#fff; --sunk:#fafaf9; --ink:#131313; --muted:#5f5f5f; --line:rgba(17,17,17,.14); --accent:#24508f; --soft:rgba(36,80,143,.08); --r:10px; --pad:clamp(1rem,2.4vw,1.6rem); }
   @media (prefers-color-scheme: dark) { :root { --bg:#0c0c0c; --surface:#141414; --sunk:#1a1a19; --ink:#f4f4f0; --muted:#a9a9a3; --line:rgba(255,255,255,.16); --accent:#8db4ec; --soft:rgba(141,180,236,.12); } }
@@ -603,7 +604,7 @@ INDEX_HTML = r"""<!doctype html>
 </svg>
 <main class="app">
   <header>
-    <div><h1>Storage Benchmark Pro</h1><small>Speicherkarten und Laufwerke testen</small></div>
+    <div><h1>Storage Benchmark Pro</h1><small>Speichertest für Foto- und Videoprofis</small></div>
     <button class="icon" id="quit" title="Programm beenden" aria-label="Programm beenden"><svg class="i"><use href="#i-power"/></svg></button>
   </header>
   <div class="cols">

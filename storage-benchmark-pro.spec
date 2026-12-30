@@ -45,7 +45,7 @@ coll = COLLECT(
 app = BUNDLE(
     coll,
     name='Storage Benchmark Pro Standalone.app',
-    icon=None,
+    icon='icon.icns',
     bundle_identifier='com.smotographers.storagebenchmark',
     version='2.0',
 )

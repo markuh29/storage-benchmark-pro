@@ -1,6 +1,8 @@
+<img src="docs/icon.svg" width="112" alt="">
+
 # Storage Benchmark Pro
 
-Speicherkarten, SSDs und Festplatten testen, bevor sie auf dem Set versagen. Für Foto- und Videoproduktionen.
+Speicherkarten, SSDs und Festplatten testen, bevor sie auf dem Set versagen. Für professionelle Foto- und Videoproduktionen: für DITs, Kameraleute, Fotografinnen und Fotografen, Verleih und Postproduktion.
 
 *[English summary below](#english)*
 
@@ -64,7 +66,7 @@ Die App liegt danach in `dist/`.
 
 ## English
 
-Storage Benchmark Pro tests memory cards, SSDs and hard drives for photo and video production. It measures sustained write speed, checks whether a card keeps up with your camera's data rate, measures read speed, and detects fake-capacity cards by writing, reading back and comparing every byte.
+Storage Benchmark Pro tests memory cards, SSDs and hard drives for professional photo and video production. It measures sustained write speed, checks whether a card keeps up with your camera's data rate, measures read speed, and detects fake-capacity cards by writing, reading back and comparing every byte.
 
 It needs Python 3.9 or newer and nothing else. Run `python3 program.py` and the interface opens in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
 
