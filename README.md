@@ -19,9 +19,19 @@ Speicherkarten, SSDs und Festplatten testen, bevor sie auf dem Set versagen. Fü
 
 Nach dem Dauertempo- und dem Aufnahmetest siehst du, für welche Tempoklassen es reicht: V10 bis V90 und VPG 200 bis VPG 1600. Das ist ein Vergleich mit deinem Messwert, keine offizielle Zertifizierung. Den Verlauf kannst du als CSV speichern.
 
-## Starten
+## Mac-App herunterladen
 
-Du brauchst Python 3.9 oder neuer, sonst nichts.
+**[Neuste Version herunterladen](https://github.com/markuh29/storage-benchmark-pro/releases/latest)**, für Apple Silicon und Intel, ab macOS 11. Python brauchst du dafür nicht.
+
+1. ZIP entpacken und **Storage Benchmark Pro** in den Ordner **Programme** ziehen.
+2. App öffnen. macOS blockiert sie beim ersten Mal, weil sie nicht bei Apple registriert ist. Schliesse die Meldung mit **Fertig**.
+3. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und **Dennoch öffnen** wählen. Auf älteren Systemen geht auch Rechtsklick auf die App und **Öffnen**.
+
+Danach startet sie normal. Die Bedienung öffnet sich im Browser, im Dock erscheint kein Symbol. Fragt macOS nach dem Zugriff auf das Laufwerk, erlaube ihn, sonst kann die App dort nicht testen.
+
+## Mit Python starten
+
+Für Linux, Windows oder wenn du den Quellcode nutzen willst. Du brauchst Python 3.9 oder neuer, sonst nichts.
 
 ```sh
 git clone https://github.com/markuh29/storage-benchmark-pro.git
@@ -62,13 +72,13 @@ python3 -m pip install pyinstaller
 python3 -m PyInstaller --noconfirm storage-benchmark-pro.spec
 ```
 
-Die App liegt danach in `dist/`.
+Die App liegt danach in `dist/` und läuft auf Macs mit dem gleichen Prozessortyp. Mit Python von [python.org](https://www.python.org) baust du sie für Apple Silicon und Intel zugleich: Setz `TARGET_ARCH=universal2` vor den zweiten Befehl.
 
 ## English
 
 Storage Benchmark Pro tests memory cards, SSDs and hard drives for professional photo and video production. It measures sustained write speed, checks whether a card keeps up with your camera's data rate, measures read speed, and detects fake-capacity cards by writing, reading back and comparing every byte.
 
-It needs Python 3.9 or newer and nothing else. Run `python3 program.py` and the interface opens in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
+**Mac:** [download the app](https://github.com/markuh29/storage-benchmark-pro/releases/latest) (Apple Silicon and Intel). It is not notarized by Apple, so macOS blocks it the first time: go to System Settings → Privacy & Security and choose **Open Anyway**. **Other systems:** with Python 3.9 or newer, run `python3 program.py`. The interface opens in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
 
 Back up the card first: on counterfeit cards, any write can destroy existing data. Developed and tested on macOS. Linux and Windows are untested, and on Windows the read and authenticity tests are not reliable because reads may come from memory.
 

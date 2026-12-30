@@ -15,6 +15,7 @@ alte Werte sind darum rund 5 % tiefer.) Nur Standardbibliothek, läuft ab Python
 
 import errno
 import json
+import mmap
 import os
 import platform
 import plistlib
@@ -68,7 +69,8 @@ def command(args, timeout=5):
 def on_system_disk(path):
     """Liegt der Pfad auf demselben Volume wie der Benutzerordner oder das System?"""
     dev = os.stat(path).st_dev
-    return dev in {os.stat(Path.home()).st_dev, os.stat(os.path.abspath(os.sep)).st_dev}
+    root = os.environ.get("SystemDrive", "C:") + "\\" if SYSTEM == "Windows" else "/"
+    return dev in {os.stat(Path.home()).st_dev, os.stat(root).st_dev}
 
 
 def usage(path):
@@ -139,6 +141,22 @@ def read_temperature(tool, device):
         if match and 0 < int(match.group(1)) < 130:
             return int(match.group(1))
     return None
+
+
+def open_unbuffered(path):
+    """Windows: Datei so zum Lesen öffnen, dass nichts aus dem Arbeitsspeicher kommt"""
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    create = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    # GENERIC_READ, FILE_SHARE_READ, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING
+    handle = create(path, 0x80000000, 1, None, 3, 0x20000000, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
 
 
 def pick_directory():
@@ -229,9 +247,9 @@ class Pattern:
 
     def bad_bytes(self, got, number):
         want = self.block(number)
-        if got == want:
-            return 0
         a, b = memoryview(got), memoryview(want)
+        if a == b:
+            return 0
         return SECTOR * sum(a[i : i + SECTOR] != b[i : i + SECTOR] for i in range(0, BLOCK, SECTOR))
 
 
@@ -256,7 +274,7 @@ class Benchmark:
         self.temperature = None
         self.write_samples = []
         self.read_samples = []
-        self.direct = SYSTEM in ("Darwin", "Linux")
+        self.direct = SYSTEM in ("Darwin", "Linux", "Windows")
 
     def start(self, path, test, size_gb, whole, rate, minutes):
         path = os.path.abspath(os.path.expanduser(path))
@@ -319,7 +337,10 @@ class Benchmark:
             pass
 
     def open(self, name, flags):
-        fd = os.open(os.path.join(self.folder, name), flags | getattr(os, "O_BINARY", 0), 0o600)
+        path = os.path.join(self.folder, name)
+        if SYSTEM == "Windows" and flags == os.O_RDONLY:
+            return open_unbuffered(path)
+        fd = os.open(path, flags | getattr(os, "O_BINARY", 0), 0o600)
         if SYSTEM == "Darwin":
             fcntl.fcntl(fd, fcntl.F_NOCACHE, 1)
         return fd
@@ -435,7 +456,7 @@ class Benchmark:
 
     def read(self, pattern, parts):
         meter = Meter(self.read_samples)
-        buffer = bytearray(BLOCK)
+        buffer = mmap.mmap(-1, BLOCK)  # an Speicherseiten ausgerichtet, das verlangt Windows
         view = memoryview(buffer)
         for name, first, count in parts:
             try:
@@ -883,6 +904,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    allow_reuse_address = SYSTEM != "Windows"  # dort könnten sonst zwei Programme denselben Port belegen
 
     def __init__(self, address):
         super().__init__(address, Handler)
