@@ -1,0 +1,77 @@
+# Storage Benchmark Pro
+
+Speicherkarten, SSDs und Festplatten testen, bevor sie auf dem Set versagen. Für Foto- und Videoproduktionen.
+
+*[English summary below](#english)*
+
+![Startansicht mit den vier Tests](docs/screenshot.png)
+
+## Was es beantwortet
+
+| Test | Frage | So wird gemessen |
+| --- | --- | --- |
+| **Dauertempo** | Wie schnell schreibt die Karte auf Dauer? | Schreibt so schnell wie möglich und zeigt den tiefsten Schnitt über 5 Sekunden, nicht nur die Spitze |
+| **Aufnahme** | Hält sie die Datenrate meiner Kamera? | Schreibt mit fester Datenrate wie eine Kamera und misst den Rückstand |
+| **Lesetempo** | Wie schnell kopiere ich das Material? | Schreibt Testdaten und liest sie zurück |
+| **Echtheit** | Hat die Karte wirklich so viel Platz? | Füllt den freien Platz, liest alles zurück und vergleicht jedes Byte |
+
+Nach dem Dauertempo- und dem Aufnahmetest siehst du, für welche Tempoklassen es reicht: V10 bis V90 und VPG 200 bis VPG 1600. Das ist ein Vergleich mit deinem Messwert, keine offizielle Zertifizierung. Den Verlauf kannst du als CSV speichern.
+
+## Starten
+
+Du brauchst Python 3.9 oder neuer, sonst nichts.
+
+```sh
+git clone https://github.com/markuh29/storage-benchmark-pro.git
+cd storage-benchmark-pro
+python3 program.py
+```
+
+Unter Windows heisst der letzte Befehl `py program.py`. Ohne Git: oben auf **Code → Download ZIP** klicken und entpacken.
+
+Die Bedienung öffnet sich im Browser. Das Programm läuft nur auf deinem Computer und sendet keine Daten ins Internet. Schliesst du den Tab, beendet es sich nach etwa 20 Sekunden; ein laufender Test wird vorher fertig.
+
+## Vor dem Test
+
+- **Sichere die Karte zuerst.** Das Programm löscht nur seine eigenen Testdateien. Auf gefälschten Karten kann aber jedes Schreiben alte Daten zerstören.
+- **Teste Karte, Leser und Kabel so, wie du sie benutzt.** Gemessen wird die ganze Kette, das langsamste Teil bestimmt das Ergebnis. Die Kamera selbst kann schneller oder langsamer schreiben.
+- **Miss mindestens 30 Sekunden.** Kurze Tests messen oft nur den schnellen Zwischenspeicher des Laufwerks.
+- **Prüfe die Echtheit auf der leeren Karte.** Bereits belegter Platz wird nicht geprüft.
+- **Rechne Mbit/s um:** geteilt durch 8 ergibt MB/s. Ein Codec mit 600 Mbit/s braucht 75 MB/s.
+
+Jeder Test schreibt echte Daten und nutzt den Speicher entsprechend ab. Für einzelne Prüfungen spielt das kaum eine Rolle.
+
+## Systeme
+
+| System | Stand |
+| --- | --- |
+| macOS | Entwickelt und getestet. Lesen umgeht den Arbeitsspeicher. |
+| Linux | Vorgesehen, noch nicht getestet. |
+| Windows | Vorgesehen, noch nicht getestet. Das Lesen kann aus dem Arbeitsspeicher stammen. Lesetempo und Echtheit sind dort darum nicht verlässlich. |
+
+Rückmeldungen zu Linux und Windows sind willkommen, am besten als Issue mit System, Laufwerk und Kartenleser.
+
+Ist `smartctl` aus den [smartmontools](https://www.smartmontools.org) installiert, zeigt das Programm während des Tests die Temperatur an, sofern das Laufwerk sie meldet.
+
+## Als Mac-App bauen
+
+```sh
+python3 -m pip install pyinstaller
+python3 -m PyInstaller --noconfirm storage-benchmark-pro.spec
+```
+
+Die App liegt danach in `dist/`.
+
+## English
+
+Storage Benchmark Pro tests memory cards, SSDs and hard drives for photo and video production. It measures sustained write speed, checks whether a card keeps up with your camera's data rate, measures read speed, and detects fake-capacity cards by writing, reading back and comparing every byte.
+
+It needs Python 3.9 or newer and nothing else. Run `python3 program.py` and the interface opens in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
+
+Back up the card first: on counterfeit cards, any write can destroy existing data. Developed and tested on macOS. Linux and Windows are untested, and on Windows the read and authenticity tests are not reliable because reads may come from memory.
+
+## Lizenz
+
+[MIT](LICENSE): frei nutzbar, auch kommerziell.
+
+Von [smotographers.com](https://smotographers.com)
