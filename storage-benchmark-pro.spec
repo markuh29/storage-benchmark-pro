@@ -55,6 +55,10 @@ exe = EXE(
     target_arch=os.environ.get('TARGET_ARCH'),
 )
 coll = COLLECT(exe, a.binaries, a.datas, name=NAME, upx=False)
+if sys.platform == 'win32':
+    # Nach einem Download lädt .NET die mitgelieferten Dateien des Fensters sonst nicht
+    with open(os.path.join(DISTPATH, NAME, NAME + '.exe.config'), 'w', encoding='utf-8') as config:
+        config.write('<?xml version="1.0" encoding="utf-8"?>\n<configuration><runtime><loadFromRemoteSources enabled="true"/></runtime></configuration>\n')
 app = BUNDLE(
     coll,
     name=NAME + '.app',
