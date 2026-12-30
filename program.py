@@ -1,6 +1,7 @@
 """Storage Benchmark Pro – Speicherkarten und Laufwerke testen.
 
-Startet einen kleinen Server auf diesem Computer (127.0.0.1) und öffnet die Bedienung im Browser.
+Zeigt die Bedienung in einem eigenen Fenster (Paket pywebview). Fehlt das Paket, öffnet sie sich im Browser.
+Fenster und Messung sprechen über einen kleinen Server, der nur auf diesem Computer (127.0.0.1) erreichbar ist.
 Gleiche Tests und Kennzahlen wie der Speicherkarten-Tester auf smotographers.com, aber ohne die
 Grenzen des Browsers: Schreiben wird mit fsync erzwungen, Lesen umgeht den Arbeitsspeicher.
 
@@ -10,7 +11,7 @@ Grenzen des Browsers: Schreiben wird mit fsync erzwungen, Lesen umgeht den Arbei
   Echtheit    schreiben, zurücklesen und jedes Byte vergleichen
 
 1 MB = 1'000'000 Byte, wie auf der Karte. (Bis Juni 2026 zeigte das Programm MiB/s als MB/s an,
-alte Werte sind darum rund 5 % tiefer.) Nur Standardbibliothek, läuft ab Python 3.9.
+alte Werte sind darum rund 5 % tiefer.) Ohne Fenster genügt die Standardbibliothek, ab Python 3.9.
 """
 
 import errno
@@ -160,6 +161,9 @@ def open_unbuffered(path):
 
 
 def pick_directory():
+    if VIEW:
+        chosen = VIEW.create_file_dialog(20)  # Ordner
+        return chosen[0] if chosen else ""
     if SYSTEM == "Darwin":
         script = 'POSIX path of (choose folder with prompt "Speicherkarte oder Ordner wählen")'
         proc = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=300, check=False)
@@ -173,6 +177,13 @@ def pick_directory():
     path = filedialog.askdirectory(title="Speicherkarte oder Ordner wählen")
     root.destroy()
     return path or ""
+
+
+def save_text(name, text):
+    """Speichern-Dialog im eigenen Fenster; im Browser lädt die Seite die Datei selbst herunter"""
+    chosen = VIEW.create_file_dialog(30, save_filename=re.sub(r"[^\w.-]+", "-", name)) if VIEW else None
+    if chosen:
+        Path(chosen if isinstance(chosen, str) else chosen[0]).write_text(text, encoding="utf-8")
 
 
 # ---------------------------------------------------------------- Kennzahlen
@@ -606,10 +617,11 @@ INDEX_HTML = r"""<!doctype html>
   .scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-numeric:tabular-nums; }
   th,td { padding:.5rem; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; } th { color:var(--muted); font-size:.72rem; letter-spacing:.04em; text-transform:uppercase; } th:first-child,td:first-child { padding-left:0; text-align:left; } th:last-child,td:last-child { padding-right:0; } tbody tr:last-child td { border:0; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .window { padding:0; cursor:default; -webkit-user-select:none; user-select:none; } .window .app { max-width:none; min-height:100vh; border:0; border-radius:0; } .window header { display:none; }
   @media (max-width:520px) { .chips { gap:.3rem; } .chips .opt span { font-size:.78rem; padding:0 .1rem; } .classes,.chips.c4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats div:nth-child(3) { grid-column:1/-1; padding-left:0; border-left:0; border-top:1px solid var(--line); } .row { flex-wrap:wrap; } }
 </style>
 </head>
-<body>
+<body class="__MODE__">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5" fill="currentColor"/></symbol>
@@ -660,7 +672,7 @@ INDEX_HTML = r"""<!doctype html>
   <section class="panel"><div class="head"><p class="eyebrow">Deine Messungen</p><button class="icon" id="clear" title="Alle Messungen löschen" aria-label="Alle Messungen löschen"><svg class="i"><use href="#i-trash"/></svg></button></div><p class="hint" id="nolog">Noch keine Messung.</p><div class="scroll" id="log"><table><thead><tr><th>Laufwerk</th><th>Test</th><th>Ergebnis</th><th>Menge</th><th>Datum</th></tr></thead><tbody></tbody></table></div></section>
 </main>
 <script>
-const TOKEN = "__TOKEN__";
+const TOKEN = "__TOKEN__", WINDOW = document.body.classList.contains("window");
 const $ = (s) => document.querySelector(s);
 const TESTS = { max: ["Dauertempo", "Wie schnell schreibt sie auf Dauer?"], cap: ["Aufnahme", "Hält sie die Datenrate der Kamera?"], read: ["Lesetempo", "Wie schnell kopierst du Dateien?"], real: ["Echtheit", "Hat sie wirklich so viel Platz?"] };
 const CLASSES = [["V10", 10], ["V30", 30], ["V60", 60], ["V90", 90], ["VPG 200", 200], ["VPG 400", 400], ["VPG 800", 800], ["VPG 1600", 1600]];
@@ -720,7 +732,7 @@ function note(d) {
   return n.join(" ") || "Der Test misst Karte, Kartenleser und Kabel zusammen. Das langsamste Teil bestimmt das Ergebnis.";
 }
 function statusText(d) {
-  if (gone) return ["Das Programm ist beendet. Du kannst diesen Tab schliessen."];
+  if (gone) return [WINDOW ? "Das Programm wird beendet." : "Das Programm ist beendet. Du kannst diesen Tab schliessen."];
   if (message) return [message];
   if (d.phase === "write" && !d.written) return ["Test wird vorbereitet …"];
   if (d.phase !== "idle") {
@@ -792,7 +804,7 @@ $("#refresh").onclick = loadDrives;
 $("#pick").onclick = async () => { try { const d = await post("/api/pick"); if (d.drive) { form.custom = d.drive; form.path = d.drive.path; message = ""; await loadDrives(); } } catch (e) { message = e.message; render(); } };
 $("#quit").onclick = async () => { if (busy() && !confirm("Es läuft ein Test. Trotzdem beenden?")) return; await post("/api/quit").catch(() => {}); gone = true; events.close(); sync(); };
 $("#clear").onclick = () => { store.set("sbp-log", []); drawLog(); };
-$("#csv").onclick = () => { const rows = ["phase,seconds,mb_per_s"]; for (const k of ["write", "read"]) data[k].plot.forEach((p) => rows.push([k, ...p].join(","))); const a = el("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" })); a.download = `${data.name.replace(/[^\w-]+/g, "-")}-${data.test}.csv`; a.click(); };
+$("#csv").onclick = () => { const rows = ["phase,seconds,mb_per_s"]; for (const k of ["write", "read"]) data[k].plot.forEach((p) => rows.push([k, ...p].join(","))); const text = rows.join("\n") + "\n", name = `${data.name.replace(/[^\w-]+/g, "-")}-${data.test}.csv`; if (WINDOW) { post("/api/save", { name, text }).catch((e) => { message = e.message; render(); }); return; } const a = el("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = name; a.click(); };
 addEventListener("resize", () => render());
 
 const setRate = field("rate"), setGb = field("gb");
@@ -813,6 +825,7 @@ events.onerror = () => { gone = true; sync(); };
 APP = Benchmark()
 TOKEN = secrets.token_urlsafe(24)
 IDLE_EXIT = 20  # Sekunden ohne offenen Tab, dann beendet sich das Programm
+VIEW = None  # eigenes Fenster, sonst läuft die Bedienung im Browser
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -829,7 +842,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             self.send_error(HTTPStatus.FORBIDDEN)
         elif path == "/":
-            self.reply(INDEX_HTML.replace("__TOKEN__", TOKEN).encode(), "text/html; charset=utf-8")
+            self.reply(INDEX_HTML.replace("__TOKEN__", TOKEN).replace("__MODE__", "window" if VIEW else "").encode(), "text/html; charset=utf-8")
         elif path == "/events":
             self.stream()
         elif path == "/api/drives":
@@ -861,6 +874,9 @@ class Handler(BaseHTTPRequestHandler):
                 chosen = pick_directory()
                 name = os.path.basename(chosen.rstrip("/\\")) or chosen
                 self.json({"ok": True, "drive": {"name": name, "path": chosen, **usage(chosen)} if chosen else None})
+            elif path == "/api/save":
+                save_text(str(body.get("name") or "messung.csv"), str(body.get("text") or ""))
+                self.json({"ok": True})
             elif path == "/api/quit":
                 self.json({"ok": True})
                 self.server.quit()
@@ -927,13 +943,58 @@ class Server(ThreadingHTTPServer):
                 time.sleep(0.1)
             self.closing.set()
             self.shutdown()
+            if VIEW:
+                VIEW.destroy()
 
         threading.Thread(target=close, daemon=True).start()
 
     def service_actions(self):
-        if self.count == 0 and APP.phase == "idle" and time.monotonic() - self.empty_since > IDLE_EXIT:
+        if not VIEW and self.count == 0 and APP.phase == "idle" and time.monotonic() - self.empty_since > IDLE_EXIT:
             self.empty_since = float("inf")
             self.quit()
+
+
+def load_webview():
+    """Paket für das eigene Fenster, oder None"""
+    try:
+        import webview
+
+        if SYSTEM == "Windows":
+            from webview.platforms import winforms
+
+            if winforms.renderer != "edgechromium":  # ohne WebView2 bliebe nur der Internet Explorer
+                return None
+        return webview
+    except Exception:  # noqa: BLE001 – dann eben im Browser
+        return None
+
+
+def show_window(webview, url):
+    """Zeigt das Fenster, bis es geschlossen wird. → False, wenn hier keines möglich ist"""
+    global VIEW
+    text = {
+        "global.ok": "OK", "global.cancel": "Abbrechen", "global.quit": "Beenden", "global.saveFile": "Messwerte speichern",
+        "cocoa.menu.about": "Über", "cocoa.menu.services": "Dienste", "cocoa.menu.view": "Darstellung", "cocoa.menu.edit": "Bearbeiten",
+        "cocoa.menu.hide": "Ausblenden:", "cocoa.menu.hideOthers": "Andere ausblenden", "cocoa.menu.showAll": "Alle einblenden", "cocoa.menu.quit": "Beenden:",
+        "cocoa.menu.fullscreen": "Vollbild", "cocoa.menu.cut": "Ausschneiden", "cocoa.menu.copy": "Kopieren", "cocoa.menu.paste": "Einsetzen", "cocoa.menu.selectAll": "Alles auswählen",
+    }  # fmt: skip
+
+    def closing():
+        if APP.phase == "idle":
+            return True
+        # Erst nachfragen und aufräumen, dann schliesst /api/quit das Fenster
+        threading.Thread(target=VIEW.run_js, args=('document.querySelector("#quit").onclick()',), daemon=True).start()
+        return False
+
+    try:
+        VIEW = webview.create_window("Storage Benchmark Pro", url, width=1120, height=860, min_size=(400, 560))
+        VIEW.events.closing += closing
+        storage = Path(os.environ["LOCALAPPDATA"], "Storage Benchmark Pro") if SYSTEM == "Windows" else None
+        webview.start(localization=text, private_mode=False, storage_path=str(storage) if storage else None)
+        return True
+    except Exception:  # noqa: BLE001 – etwa Linux ohne GTK und Qt
+        VIEW = None
+        return False
 
 
 def main():
@@ -947,6 +1008,13 @@ def main():
     if server is None:
         sys.exit("Kein freier Port gefunden.")
     url = f"http://127.0.0.1:{server.server_address[1]}"
+    webview = load_webview() if not {"--browser", "--no-browser"} & set(sys.argv) else None
+    if webview:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        if show_window(webview, url):
+            return
+        server.shutdown()
+        server.empty_since = time.monotonic() + 60
     print(f"Storage Benchmark Pro läuft auf {url}\nZum Beenden den Tab schliessen oder Ctrl+C drücken.", flush=True)
     if "--no-browser" not in sys.argv:
         webbrowser.open(url)

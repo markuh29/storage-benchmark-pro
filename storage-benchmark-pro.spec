@@ -5,10 +5,21 @@
 import os
 import sys
 import sysconfig
+from importlib.metadata import PackageNotFoundError
+
+from PyInstaller.utils.hooks import copy_metadata
 
 NAME = 'Storage Benchmark Pro'
-VERSION = '2.0'
+VERSION = '2.1'
 python_license = os.path.join(sys.base_prefix if sys.platform == 'win32' else sysconfig.get_path('stdlib'), 'LICENSE.txt')
+
+
+licenses = []
+for package in ('pywebview', 'bottle', 'proxy_tools', 'typing_extensions', 'pyobjc-core', 'pythonnet', 'clr_loader', 'cffi', 'pycparser'):
+    try:
+        licenses += copy_metadata(package)  # enthält die Lizenztexte
+    except PackageNotFoundError:
+        pass
 
 
 def windows_version():
@@ -26,7 +37,7 @@ def windows_version():
 
 a = Analysis(
     ['program.py'],
-    datas=[('LICENSE', '.')] + ([(python_license, 'python-lizenz')] if os.path.exists(python_license) else []),
+    datas=licenses + [('LICENSE', '.'), ('THIRD-PARTY.txt', '.')] + ([(python_license, 'python-lizenz')] if os.path.exists(python_license) else []),
     excludes=['tkinter'] if sys.platform == 'darwin' else [],  # auf dem Mac kommt der Ordnerdialog vom System
 )
 pyz = PYZ(a.pure)
@@ -53,7 +64,7 @@ app = BUNDLE(
     info_plist={
         'CFBundleDevelopmentRegion': 'de',
         'LSMinimumSystemVersion': '11.0',
-        'LSUIElement': True,  # Bedienung läuft im Browser, darum kein Symbol im Dock
+        'NSAppTransportSecurity': {'NSAllowsLocalNetworking': True},  # das Fenster spricht mit 127.0.0.1
         'NSRemovableVolumesUsageDescription': 'Zum Testen schreibt das Programm Testdateien auf das gewählte Laufwerk und löscht sie danach.',
         'NSNetworkVolumesUsageDescription': 'Zum Testen schreibt das Programm Testdateien auf das gewählte Laufwerk und löscht sie danach.',
     },

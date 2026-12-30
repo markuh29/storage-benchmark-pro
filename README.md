@@ -6,7 +6,7 @@ Speicherkarten, SSDs und Festplatten testen, bevor sie auf dem Set versagen. Fü
 
 *[English summary below](#english)*
 
-![Startansicht mit den vier Tests](docs/screenshot.png)
+![Programmfenster mit den vier Tests](docs/screenshot.png)
 
 ## Was es beantwortet
 
@@ -31,7 +31,7 @@ Für Apple Silicon und Intel, ab macOS 11.
 2. App öffnen. macOS blockiert sie beim ersten Mal, weil sie nicht bei Apple registriert ist. Schliesse die Meldung mit **Fertig**.
 3. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und **Dennoch öffnen** wählen. Auf älteren Systemen geht auch Rechtsklick auf die App und **Öffnen**.
 
-Danach startet sie normal. Die Bedienung öffnet sich im Browser, im Dock erscheint kein Symbol. Fragt macOS nach dem Zugriff auf das Laufwerk, erlaube ihn, sonst kann die App dort nicht testen.
+Danach startet sie normal. Fragt macOS nach dem Zugriff auf das Laufwerk, erlaube ihn, sonst kann die App dort nicht testen.
 
 ### Windows
 
@@ -40,21 +40,22 @@ Für Windows 10 und 11 mit 64 Bit.
 1. ZIP mit Rechtsklick und **Alle extrahieren** entpacken. Der Ordner `_internal` muss neben der App bleiben.
 2. **Storage Benchmark Pro.exe** öffnen. Windows warnt beim ersten Mal, weil die App nicht signiert ist. Wähle **Weitere Informationen → Trotzdem ausführen**.
 
-Die Bedienung öffnet sich im Browser.
+Das Fenster braucht Microsoft WebView2. Unter Windows 11 ist es dabei, auf Windows 10 meistens auch. Fehlt es, öffnet sich die Bedienung im Browser.
 
 ## Mit Python starten
 
-Für Linux oder wenn du den Quellcode nutzen willst. Du brauchst Python 3.9 oder neuer, sonst nichts.
+Für Linux oder wenn du den Quellcode nutzen willst. Du brauchst Python 3.9 oder neuer.
 
 ```sh
 git clone https://github.com/markuh29/storage-benchmark-pro.git
 cd storage-benchmark-pro
+python3 -m pip install -r requirements.txt
 python3 program.py
 ```
 
-Unter Windows heisst der letzte Befehl `py program.py`. Ohne Git: oben auf **Code → Download ZIP** klicken und entpacken.
+Unter Windows schreibst du `py` statt `python3`. Der Befehl mit `pip` ist nur für das eigene Fenster nötig, ohne ihn öffnet sich die Bedienung im Browser. Ohne Git: oben auf **Code → Download ZIP** klicken und entpacken.
 
-Die Bedienung öffnet sich im Browser. Das Programm läuft nur auf deinem Computer und sendet keine Daten ins Internet. Schliesst du den Tab, beendet es sich nach etwa 20 Sekunden; ein laufender Test wird vorher fertig.
+Das Programm läuft nur auf deinem Computer und sendet keine Daten ins Internet. Schliesst du das Fenster während eines Tests, fragt es nach, bricht ab und löscht die Testdateien. Im Browser läuft der Test nach dem Schliessen des Tabs noch fertig, dann beendet sich das Programm.
 
 ## Vor dem Test
 
@@ -83,7 +84,7 @@ Ist `smartctl` aus den [smartmontools](https://www.smartmontools.org) installier
 ## App selbst bauen
 
 ```sh
-python3 -m pip install pyinstaller
+python3 -m pip install pyinstaller -r requirements.txt
 python3 -m PyInstaller --noconfirm storage-benchmark-pro.spec
 ```
 
@@ -93,7 +94,7 @@ Die App liegt danach in `dist/`, für das System, auf dem du baust. Auf dem Mac 
 
 Storage Benchmark Pro tests memory cards, SSDs and hard drives for professional photo and video production. It measures sustained write speed, checks whether a card keeps up with your camera's data rate, measures read speed, and detects fake-capacity cards by writing, reading back and comparing every byte.
 
-**Windows (64-bit):** [download the ZIP](https://github.com/markuh29/storage-benchmark-pro/releases/latest), extract it and run the .exe. It is not signed, so choose **More info → Run anyway** at the SmartScreen warning. **Mac:** [download the app](https://github.com/markuh29/storage-benchmark-pro/releases/latest) (Apple Silicon and Intel). It is not notarized by Apple, so macOS blocks it the first time: go to System Settings → Privacy & Security and choose **Open Anyway**. **Linux:** with Python 3.9 or newer, run `python3 program.py`. The interface opens in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
+**Windows (64-bit):** [download the ZIP](https://github.com/markuh29/storage-benchmark-pro/releases/latest), extract it and run the .exe. It is not signed, so choose **More info → Run anyway** at the SmartScreen warning. **Mac:** [download the app](https://github.com/markuh29/storage-benchmark-pro/releases/latest) (Apple Silicon and Intel). It is not notarized by Apple, so macOS blocks it the first time: go to System Settings → Privacy & Security and choose **Open Anyway**. **Linux:** with Python 3.9 or newer, run `python3 program.py`. It opens in its own window if `requirements.txt` is installed, otherwise in your browser. Everything stays on your computer. **The interface is in German only for now**; translations are welcome.
 
 Back up the card first: on counterfeit cards, any write can destroy existing data. Developed and tested on macOS. Windows and Linux are tested automatically on virtual machines, but not yet with real cards.
 

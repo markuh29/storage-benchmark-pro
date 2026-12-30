@@ -1,0 +1,2 @@
+# Für das eigene Fenster. Ohne dieses Paket öffnet sich die Bedienung im Browser.
+pywebview==6.2.1
