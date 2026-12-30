@@ -8,7 +8,7 @@ import sysconfig
 
 NAME = 'Storage Benchmark Pro'
 VERSION = '2.0'
-python_license = os.path.join(sysconfig.get_path('stdlib'), 'LICENSE.txt')
+python_license = os.path.join(sys.base_prefix if sys.platform == 'win32' else sysconfig.get_path('stdlib'), 'LICENSE.txt')
 
 
 def windows_version():
